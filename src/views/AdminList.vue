@@ -1,113 +1,175 @@
 <template>
-  <div style="padding: 20px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-      <h2>管理员打卡汇总</h2>
-      <el-button type="primary" @click="exportToExcel">导出 Excel</el-button>
-    </div>
+  <div class="admin-container">
+    <el-card>
+            <template #header>
+        <div class="card-header">
+          <h2>管理员数据汇总中心</h2>
+          <!-- 在这里加一个去个人中心的按钮 -->
+          <div>
+            <el-button type="primary" plain @click="$router.push('/center/info')" style="margin-right: 10px;">
+              去个人中心
+            </el-button>
+            <el-tag type="info" effect="dark">当前演示账号：管理员</el-tag>
+            <el-button type="success" @click="$router.push('/punch')">去打卡</el-button>
+          </div>
+        </div>
+      </template>
 
-    <el-table :data="summaryData" border style="width: 100%;" :row-class-name="rowClass" v-loading="loading">
-      <el-table-column prop="name" label="姓名" width="120" />
-      <el-table-column prop="className" label="班级" width="150" />
-      <el-table-column prop="date" label="日期" width="150" />
-      <el-table-column prop="status" label="打卡状态" width="120">
-        <template #default="{ row }">
-          <el-tag :type="row.status === '已打卡' ? 'success' : 'danger'">{{ row.status }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column prop="temperature" label="体温" width="120" />
-      <el-table-column prop="remark" label="备注" />
-      <el-table-column label="操作" width="120">
-        <template #default="{ row }">
-          <el-button type="primary" link :disabled="row.status === '未打卡'" @click="openDetail(row)">查看详情</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+      <!-- 数据统计卡片 -->
+      <el-row :gutter="20" style="margin-bottom: 20px;">
+        <el-col :span="8">
+          <el-card shadow="hover" class="stat-card">
+            <div class="stat-title">系统总人数</div>
+            <div class="stat-value">{{ totalUsers }}</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8">
+          <el-card shadow="hover" class="stat-card">
+            <div class="stat-title">今日已打卡</div>
+            <div class="stat-value" style="color: #67C23A;">{{ todayCheckedCount }}</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8">
+          <el-card shadow="hover" class="stat-card">
+            <div class="stat-title">今日未打卡</div>
+            <div class="stat-value" style="color: #F56C6C;">{{ totalUsers - todayCheckedCount }}</div>
+          </el-card>
+        </el-col>
+      </el-row>
 
-    <!-- 内置的详情弹窗 -->
-    <el-dialog v-model="dialogVisible" title="打卡详情" width="480px">
-      <el-descriptions :column="1" border v-if="currentRecord">
-        <el-descriptions-item label="姓名">{{ currentRecord.name }}</el-descriptions-item>
-        <el-descriptions-item label="班级">{{ currentRecord.className }}</el-descriptions-item>
-        <el-descriptions-item label="日期">{{ currentRecord.date }}</el-descriptions-item>
-        <el-descriptions-item label="体温">{{ currentRecord.temperature }}</el-descriptions-item>
-        <el-descriptions-item label="状态">{{ currentRecord.status }}</el-descriptions-item>
-        <el-descriptions-item label="备注">{{ currentRecord.remark }}</el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
+      <!-- 表格区域 -->
+      <el-table :data="tableData" v-loading="loading" style="width: 100%" border stripe>
+        <el-table-column prop="name" label="姓名" width="150" />
+        <el-table-column prop="username" label="账号" width="150" />
+        <el-table-column label="今日打卡状态" width="150">
+          <template #default="{ row }">
+            <el-tag v-if="row.checked" type="success">已打卡</el-tag>
+            <el-tag v-else type="danger">未打卡</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="date" label="打卡日期" width="150" />
+        <el-table-column label="体温 (℃)" width="120">
+          <template #default="{ row }">
+            <span v-if="row.checked">{{ row.temp }}</span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="健康状况" width="120">
+          <template #default="{ row }">
+            <span v-if="row.checked">{{ row.status }}</span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="note" label="备注">
+          <template #default="{ row }">
+            <span v-if="row.checked">{{ row.note || '无' }}</span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
-import * as XLSX from 'xlsx'
-// 注意：如果接口还没写好，先注释掉下面两行，用假数据
-import { getAllPunchesApi } from '@/api/punchApi'
-import { getAllUsersApi } from '@/api/user'
+import { ref, computed, onMounted } from 'vue'
+import request from '@/api/request'
 
-const summaryData = ref([])
 const loading = ref(false)
-const dialogVisible = ref(false)
-const currentRecord = ref(null)
+const users = ref([])
+const punches = ref([])
 
-const openDetail = (row) => {
-  currentRecord.value = row
-  dialogVisible.value = true
+// 获取今天的日期 (yyyy-MM-dd)
+const getToday = () => {
+  const d = new Date()
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
+
+const today = getToday()
+
+// 计算今日已打卡人数
+const todayCheckedCount = computed(() => {
+  return tableData.value.filter(item => item.checked).length
+})
+
+// 总人数
+const totalUsers = computed(() => users.value.length)
+
+// 组装表格数据（核心业务逻辑：全量用户左连接今日打卡记录）
+const tableData = computed(() => {
+  return users.value.map(user => {
+    // 查找该用户今天的打卡记录
+    const record = punches.value.find(
+      p => p.userId === user.id && p.date === today
+    )
+    
+    if (record) {
+      return {
+        ...user,
+        checked: true,
+        date: record.date,
+        temp: record.temp,
+        status: record.status,
+        note: record.note
+      }
+    } else {
+      return {
+        ...user,
+        checked: false,
+        date: '-',
+        temp: '-',
+        status: '-',
+        note: '-'
+      }
+    }
+  })
+})
 
 const fetchData = async () => {
   loading.value = true
   try {
-    const today = new Date().toISOString().split('T')[0]
+    // 并行请求用户表和打卡表
     const [usersRes, punchesRes] = await Promise.all([
-      getAllUsersApi(), 
-      getAllPunchesApi({ date: today }) 
+      request.get('/users'),
+      request.get('/punches')
     ])
-    
-    const users = usersRes.data || usersRes 
-    const punches = punchesRes.data || punchesRes
-
-    const punchMap = {}
-    punches.forEach(p => punchMap[p.userId] = p)
-
-    summaryData.value = users.map(user => {
-      const record = punchMap[user.id]
-      return {
-        name: user.name,
-        className: user.className,
-        date: today,
-        status: record ? '已打卡' : '未打卡',
-        temperature: record ? record.temperature + '℃' : '-',
-        remark: record ? record.remark : '-'
-      }
-    })
+    users.value = usersRes
+    punches.value = punchesRes
   } catch (error) {
-    console.error('获取失败', error)
-    // 接口没写好时的假数据兜底（保证你能看到页面）
-    summaryData.value = [
-      { name: '张三', className: '软件一班', date: '2023-10-01', status: '已打卡', temperature: '36.5℃', remark: '无' },
-      { name: '李四', className: '软件一班', date: '2023-10-01', status: '未打卡', temperature: '-', remark: '-' }
-    ]
+    console.error('获取管理员数据失败', error)
   } finally {
     loading.value = false
   }
 }
 
-const rowClass = ({ row }) => row.status === '未打卡' ? 'warning-row' : ''
-
-const exportToExcel = () => {
-  const exportData = summaryData.value.map(item => ({
-    '姓名': item.name, '班级': item.className, '日期': item.date,
-    '体温': item.temperature, '状态': item.status, '备注': item.remark
-  }))
-  const worksheet = XLSX.utils.json_to_sheet(exportData)
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, worksheet, "打卡汇总")
-  XLSX.writeFile(workbook, "全员打卡汇总表.xlsx")
-}
-
-onMounted(fetchData)
+onMounted(() => {
+  fetchData()
+})
 </script>
 
 <style scoped>
-:deep(.warning-row) { background-color: #fef0f0 !important; color: #f56c6c; }
+.admin-container {
+  padding: 20px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.stat-card {
+  text-align: center;
+}
+.stat-title {
+  color: #909399;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #303133;
+}
 </style>
