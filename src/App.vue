@@ -1,7 +1,4 @@
 <template>
-  <router-view></router-view>
+  <!-- 如果有公共导航栏可以在这里加 -->
+  <router-view />
 </template>
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box;}
-</style>

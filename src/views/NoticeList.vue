@@ -1,42 +1,53 @@
 <template>
-  <div style="padding: 20px;">
-    <h2>系统公告</h2>
-    <div v-loading="loading">
-      <div v-for="item in notices" :key="item.id" style="padding: 10px; border-bottom: 1px solid #eee; margin-top: 10px;">
-        <span :style="{ color: item.isTop ? 'red' : '#333', fontWeight: item.isTop ? 'bold' : 'normal', fontSize: '16px' }">
-          【{{ item.isTop ? '置顶' : '公告' }}】 {{ item.title }}
-        </span>
-        <div style="color: #666; font-size: 14px; margin-top: 5px;">{{ item.content }}</div>
-      </div>
-      <el-empty v-if="notices.length === 0" description="暂无公告" />
+  <div class="notice">
+    <h2>通知公告</h2>
+    <div class="notice-item" v-for="item in noticeList" :key="item.id">
+      <h4>{{ item.title }}</h4>
+      <p>{{ item.content }}</p>
+      <span class="time">{{ item.time }}</span>
     </div>
+    <button @click="goHome">返回首页</button>
   </div>
 </template>
 
 <script setup>
-import { getNoticesApi } from '@/api/punchApi'; // 确认实际路径
-import { onMounted, ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import axios from 'axios'
 
-const notices = ref([])
-const loading = ref(false)
+const router = useRouter()
+const noticeList = ref([])
 
-const fetchNotices = async () => {
-  loading.value = true
-  try {
-    const res = await getNoticesApi()
-    const data = res.data || res
-    notices.value = data.sort((a, b) => (b.isTop ? 1 : 0) - (a.isTop ? 1 : 0))
-  } catch (error) {
-    console.error('获取公告失败', error)
-    // 假数据兜底
-    notices.value = [
-      { id: 1, title: '请大家每天按时打卡！', isTop: true, content: '系统通知' },
-      { id: 2, title: '系统维护通知：今晚12点停机', isTop: false, content: '运维通知' }
-    ]
-  } finally {
-    loading.value = false
-  }
+const getNotice = async () => {
+  const res = await axios.get('http://localhost:3000/notices')
+  noticeList.value = res.data
 }
 
-onMounted(fetchNotices)
+const goHome = () => {
+  router.push('/home')
+}
+
+onMounted(() => {
+  getNotice()
+})
 </script>
+
+<style scoped>
+.notice {
+  padding: 30px;
+}
+.notice-item {
+  border: 1px solid #ccc;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 6px;
+}
+.time {
+  color: #666;
+  font-size: 14px;
+}
+button {
+  margin-top: 10px;
+  padding:6px 12px;
+}
+</style>
