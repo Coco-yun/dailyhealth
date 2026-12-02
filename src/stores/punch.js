@@ -1,29 +1,4 @@
-import { defineStore } from 'pinia'
-
-export const usePunchStore = defineStore('punch', {
-  state: () => ({
-    continueDay: 0,
-    lastPunchDate: ''
-  }),
-  actions: {
-    doPunch() {
-      const today = new Date().toDateString()
-      if (this.lastPunchDate === today) {
-        alert('今天已经打卡过啦！')
-        return
-      }
-      // 计算昨天日期
-      const lastDay = new Date(this.lastPunchDate)
-      const yesterday = new Date()
-      yesterday.setDate(yesterday.getDate() - 1)
-
-      if (lastDay.toDateString() === yesterday.toDateString()) {
-        this.continueDay += 1
-      } else {
-        this.continueDay = 1
-      }
-      this.lastPunchDate = today
-    }
-  },
-  persist: true
-})
+import {defineStore} from 'pinia'
+import {getMyPunchesApi,createPunchApi} from '../api/punchApi'
+import {today,streak,todayPunch} from '../utils/date'
+export const usePunchStore=defineStore('course-punch',{state:()=>({records:[],owner:null,date:today(),loading:false}),getters:{current:s=>todayPunch(s.records,s.date),continuous:s=>streak(s.records,s.date)},actions:{clear(){this.records=[];this.owner=null},async load(id){this.loading=true;this.owner=id;try{const rows=await getMyPunchesApi(id);if(this.owner===id)this.records=rows}catch(e){if(this.owner===id)this.records=[];throw e}finally{this.loading=false}},async submit(id,form){if(this.loading)throw new Error('请等待请求完成');const temp=Number(form.temp);if(form.temp===''||!Number.isFinite(temp)||temp<35||temp>42||!form.status)throw new Error('请检查体温与健康状况');this.loading=true;try{const date=today();const rows=await getMyPunchesApi(id);if(todayPunch(rows,date))throw new Error('今日已打卡');const row=await createPunchApi({userId:id,date,temp,status:form.status,note:form.note||'',createdAt:new Date().toISOString()});this.records=[...rows,row];this.owner=id;this.date=date;return row}finally{this.loading=false}}}})

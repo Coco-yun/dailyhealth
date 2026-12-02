@@ -1,46 +1,270 @@
 {
   "users": [
     {
-      "id": "1",
-      "username": "student1",
+      "id": "u1",
+      "username": "20230001",
       "password": "123456",
-      "role": "member",
-      "name": "张三"
+      "name": "张三（演示）",
+      "className": "计算机2301班",
+      "role": "user"
     },
     {
-      "id": "2",
-      "username": "admin",
+      "id": "u2",
+      "username": "20230002",
+      "password": "123456",
+      "name": "李四（演示）",
+      "className": "计算机2301班",
+      "role": "user"
+    },
+    {
+      "id": "u3",
+      "username": "20230003",
+      "password": "123456",
+      "name": "王五（演示）",
+      "className": "软件2302班",
+      "role": "user"
+    },
+    {
+      "id": "u4",
+      "username": "counselor",
       "password": "admin123",
-      "role": "admin",
-      "name": "管理员"
+      "name": "李老师（演示）",
+      "className": "计算机2301班",
+      "role": "admin"
     }
   ],
   "punches": [
     {
-      "id": "1",
-      "userId": 1,
-      "date": "2026-11-13",
+      "id": "p1",
+      "userId": "u1",
+      "date": "2026-12-01",
       "temp": 36.5,
-      "status": "正常",
-      "note": "无不适"
-    },
-    {
-      "id": "2",
-      "userId": 2,
-      "date": "2026-11-29",
-      "temp": 36.4,
-      "status": "正常",
-      "note": "管理员今日打卡"
-    },
-    {
-      "userId": "1",
-      "date": "2026-11-30",
-      "temp": 38,
-      "status": "正常",
+      "status": "健康",
       "note": "",
-      "id": "qts46HywkMM"
+      "createdAt": "2026-12-01T08:00:00"
+    },
+    {
+      "id": "p2",
+      "userId": "u1",
+      "date": "2026-11-30",
+      "temp": 36.6,
+      "status": "健康",
+      "note": "",
+      "createdAt": "2026-11-30T08:00:00"
+    },
+    {
+      "id": "p-u1-2026-12-02",
+      "userId": "u1",
+      "date": "2026-12-02",
+      "temperature": 36.5,
+      "health": "健康",
+      "sleep": "7-8小时",
+      "exercise": 21,
+      "water": 4,
+      "mood": "一般",
+      "symptoms": [],
+      "remark": "",
+      "createdAt": "2026-12-02T02:48:24.532Z",
+      "temp": 36.5,
+      "status": "健康",
+      "note": ""
     }
   ],
-  "notices": [],
-  "$schema": "./node_modules/json-server/schema.json"
+  "notices": [
+    {
+      "id": "n2",
+      "title": "健康知识",
+      "body": "保持规律作息。",
+      "pinned": false
+    },
+    {
+      "pinned": true,
+      "title": "暂无公告",
+      "body": "需要注意今天的健康打卡",
+      "time": "2026-12-02T03:09:40.268Z",
+      "id": "GiwXgZa"
+    }
+  ],
+  "meals": [
+    {
+      "id": "meal_u1_6",
+      "userId": "u1",
+      "date": "2026-11-26",
+      "breakfast": "食堂包子+豆浆",
+      "lunch": "食堂套餐",
+      "dinner": "清淡饮食",
+      "createdAt": "2026-11-26T12:00:00"
+    },
+    {
+      "id": "meal_u1_4",
+      "userId": "u1",
+      "date": "2026-11-28",
+      "breakfast": "面包+牛奶",
+      "lunch": "盖饭",
+      "dinner": "食堂套餐",
+      "createdAt": "2026-11-28T12:00:00"
+    },
+    {
+      "id": "meal_u1_2",
+      "userId": "u1",
+      "date": "2026-11-30",
+      "breakfast": "面条",
+      "lunch": "自选菜",
+      "dinner": "水果+粥",
+      "createdAt": "2026-11-30T12:00:00"
+    },
+    {
+      "id": "meal_u1_0",
+      "userId": "u1",
+      "date": "2026-12-02",
+      "breakfast": "食堂包子+豆浆",
+      "lunch": "食堂套餐",
+      "dinner": "清淡饮食",
+      "createdAt": "2026-12-02T12:00:00"
+    },
+    {
+      "id": "meal_u2_6",
+      "userId": "u2",
+      "date": "2026-11-26",
+      "breakfast": "面包+牛奶",
+      "lunch": "盖饭",
+      "dinner": "食堂套餐",
+      "createdAt": "2026-11-26T12:00:00"
+    },
+    {
+      "id": "meal_u2_2",
+      "userId": "u2",
+      "date": "2026-11-30",
+      "breakfast": "食堂包子+豆浆",
+      "lunch": "食堂套餐",
+      "dinner": "清淡饮食",
+      "createdAt": "2026-11-30T12:00:00"
+    },
+    {
+      "id": "meal_u2_0",
+      "userId": "u2",
+      "date": "2026-12-02",
+      "breakfast": "面包+牛奶",
+      "lunch": "盖饭",
+      "dinner": "食堂套餐",
+      "createdAt": "2026-12-02T12:00:00"
+    },
+    {
+      "id": "meal_u5_6",
+      "userId": "u5",
+      "date": "2026-11-26",
+      "breakfast": "面条",
+      "lunch": "自选菜",
+      "dinner": "水果+粥",
+      "createdAt": "2026-11-26T12:00:00"
+    },
+    {
+      "id": "meal_u5_4",
+      "userId": "u5",
+      "date": "2026-11-28",
+      "breakfast": "食堂包子+豆浆",
+      "lunch": "食堂套餐",
+      "dinner": "清淡饮食",
+      "createdAt": "2026-11-28T12:00:00"
+    },
+    {
+      "id": "meal_u5_2",
+      "userId": "u5",
+      "date": "2026-11-30",
+      "breakfast": "面包+牛奶",
+      "lunch": "盖饭",
+      "dinner": "食堂套餐",
+      "createdAt": "2026-11-30T12:00:00"
+    },
+    {
+      "id": "meal_u5_0",
+      "userId": "u5",
+      "date": "2026-12-02",
+      "breakfast": "面条",
+      "lunch": "自选菜",
+      "dinner": "水果+粥",
+      "createdAt": "2026-12-02T12:00:00"
+    },
+    {
+      "id": "meal_u6_6",
+      "userId": "u6",
+      "date": "2026-11-26",
+      "breakfast": "食堂包子+豆浆",
+      "lunch": "食堂套餐",
+      "dinner": "清淡饮食",
+      "createdAt": "2026-11-26T12:00:00"
+    },
+    {
+      "id": "meal_u6_4",
+      "userId": "u6",
+      "date": "2026-11-28",
+      "breakfast": "面包+牛奶",
+      "lunch": "盖饭",
+      "dinner": "食堂套餐",
+      "createdAt": "2026-11-28T12:00:00"
+    }
+  ],
+  "workouts": [
+    {
+      "id": "wo_u1_6",
+      "userId": "u1",
+      "date": "2026-11-26",
+      "type": "步行",
+      "minutes": 30,
+      "steps": 4000,
+      "calories": 160,
+      "note": "课后运动",
+      "createdAt": "2026-11-26T18:30:00"
+    },
+    {
+      "id": "wo_u1_4",
+      "userId": "u1",
+      "date": "2026-11-28",
+      "type": "跑步",
+      "minutes": 60,
+      "steps": 8000,
+      "calories": 280,
+      "note": "课后运动",
+      "createdAt": "2026-11-28T18:30:00"
+    }
+  ],
+  "leaves": [],
+  "bookmarks": [],
+  "contacts": [],
+  "resetRequests": [],
+  "courses": [
+    {
+      "id": "c1",
+      "name": "高等数学",
+      "day": 1,
+      "time": "08:00-09:40",
+      "teacher": "王老师",
+      "room": "教三301"
+    },
+    {
+      "id": "c2",
+      "name": "大学英语",
+      "day": 1,
+      "time": "10:00-11:40",
+      "teacher": "刘老师",
+      "room": "外语楼205"
+    }
+  ],
+  "pets": [
+    {
+      "id": "u1",
+      "userId": "u1",
+      "type": "dog",
+      "name": "柴犬",
+      "outfit": {
+        "hat": "cap",
+        "scarf": "",
+        "glasses": "",
+        "bg": ""
+      },
+      "fed": 0,
+      "petted": 1,
+      "createdAt": "2026-12-02T02:11:58.721Z"
+    }
+  ]
 }

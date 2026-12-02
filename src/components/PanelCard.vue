@@ -1,0 +1,1 @@
+<template><el-card shadow="never"><template #header><div class="toolbar"><strong>{{title}}</strong><slot name="actions"/><el-button v-if="refreshable" size="small" @click="$emit('refresh')">刷新</el-button></div></template><slot/></el-card></template><script>export default {props:{title:String,refreshable:Boolean},emits:['refresh']}</script>

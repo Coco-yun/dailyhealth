@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('mock model matches course contract',()=>{const d=JSON.parse(read('mock/db.json'));assert(['users','punches','notices'].every(k=>Array.isArray(d[k])));assert(d.punches.every(r=>d.users.some(u=>u.id===r.userId)&&Number.isFinite(r.temp)))});
+test('routing and deployment configuration',()=>{const r=read('src/router/index.js');for(const s of ['createWebHashHistory','beforeEach','/record/:id','children:','()=>import'])assert(r.includes(s));assert(/base\s*:\s*['"]\/dailyhealth\/['"]/.test(read('vite.config.js')));assert(read('.github/workflows/pages.yml').includes('VITE_DATA_MODE: flask'));assert(read('.github/workflows/pages.yml').includes('VITE_API_BASE: https://0xcoco.pythonanywhere.com/api'))});
+test('legacy source retained',()=>{assert(read('src/legacy/app.js').length>170000);assert(existsSync(new URL('../legacy.html',import.meta.url)))});

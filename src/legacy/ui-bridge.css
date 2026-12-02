@@ -1,0 +1,35 @@
+/* Only styles for newly integrated library components; original styles.css untouched. */
+.health-root-container.el-container { display:block; min-width:0; }
+.health-summary-table.el-table { --el-table-header-text-color:var(--muted); --el-table-text-color:var(--olive); --el-table-header-bg-color:var(--surface); --el-table-border-color:#f0f1ed; --el-table-row-hover-bg-color:#fafbf8; font-size:13px; }
+.health-summary-table.el-table th.el-table__cell { font-size:12px; padding:10px 0; }
+.health-summary-table.el-table td.el-table__cell { padding:12px 0; }
+.health-summary-table .el-table__cell .cell { padding:0 12px; }
+.health-summary-table .row-danger { --el-table-tr-bg-color:var(--danger-bg); --el-table-row-hover-bg-color:var(--danger-bg); }
+.health-summary-table .clickable-row { cursor:pointer; }
+.health-detail-dialog.el-dialog { max-width:calc(100vw - 40px); max-height:86vh; overflow:auto; border-radius:20px; padding:22px 24px; color:var(--olive); --el-dialog-title-font-size:16px; --el-text-color-primary:var(--olive); }
+.health-detail-dialog .el-dialog__title {font-weight:700;}
+.health-detail-overlay { background:rgba(66,66,58,.45); backdrop-filter:blur(3px); }
+.health-punch-component { --el-color-primary:var(--asparagus); --el-color-danger:var(--danger); }
+.health-punch-component .el-form-item { margin:0; }
+.health-punch-component .el-form-item__content { display:block; line-height:inherit; }
+.health-punch-component .el-form-item__error { position:static; padding-top:5px; }
+.health-form-switch { display:flex; justify-content:flex-end; margin-bottom:12px; }
+.health-phone { max-width:375px; margin:0 auto; border:8px solid var(--olive); border-radius:26px; overflow:hidden; padding:12px 0; background:#fff; --van-primary-color:var(--asparagus); --van-radio-checked-icon-color:var(--asparagus); --van-checkbox-checked-icon-color:var(--asparagus); --van-text-color:var(--olive); }
+.health-phone .van-radio,.health-phone .van-checkbox { margin:6px 0; }
+.health-phone .select {width:100%;min-width:0;}
+.health-mobile-submit { padding:16px; }
+@media(max-width:420px){.health-phone{border-width:3px;}}
+/* Independent Vant mobile navigation; desktop shell is unchanged. */
+.mobile-health-shell {max-width: 760px; margin:0 auto; min-height:100vh; padding-bottom:calc(76px + env(safe-area-inset-bottom)); --van-primary-color:var(--asparagus); --van-tabbar-item-active-color:var(--asparagus); --van-text-color:var(--olive);}
+.mobile-health-content {padding:12px; min-width:0;}
+.mobile-health-content .checkin-layout {display:block;}
+.mobile-health-content .checkin-side {margin-top:16px;}
+.mobile-health-content .card-row {grid-template-columns:repeat(auto-fit,minmax(100px,1fr));}
+.mobile-health-content .table-wrap {overflow-x:auto;}
+.mobile-health-content .health-phone {max-width:none;border:0;border-radius:0;padding:0;}
+.mobile-health-content .health-phone.health-phone-preview {max-width:375px;border:8px solid var(--olive);border-radius:26px;padding:12px 0;}
+.mobile-tools {display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;}
+.mobile-health-nav .van-tabbar {z-index:120;}
+.mobile-health-nav .van-popup {z-index:150;}
+@media(min-width:721px){.mobile-health-nav .van-tabbar{max-width:760px;left:50%;transform:translateX(-50%);}}
+.mobile-health-content .card-row {flex-wrap:wrap;}

@@ -1,0 +1,11 @@
+import os
+import sys
+from pathlib import Path
+from dotenv import load_dotenv
+project_home = str(Path.home() / "dailyhealth-api" / "backend")
+sys.path.insert(0, project_home)
+load_dotenv(Path(project_home) / ".env")
+os.environ["APP_ENV"] = "production"
+os.environ["CORS_ORIGINS"] = "https://coco-yun.github.io"
+from app import create_app
+application = create_app()

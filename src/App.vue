@@ -1,4 +1,5 @@
-<template>
-  <!-- 如果有公共导航栏可以在这里加 -->
-  <router-view />
-</template>
+<template><el-container class="shell"><el-header class="top"><div><strong>Daily Health</strong><small>校园健康打卡 · 课程版</small></div><el-button v-if="user.loggedIn" @click="logout">退出登录</el-button></el-header><el-alert :closable="false" type="warning" :title="mode==='demo'?'公网演示：仅浏览器模拟数据，不跨设备同步。禁止输入真实健康信息。':'课程模拟接口：json-server，无真实身份认证。仅使用虚构数据。'"/><el-menu v-if="user.loggedIn" mode="horizontal" router :default-active="$route.path" :ellipsis="false"><el-menu-item index="/punch">每日打卡</el-menu-item><el-menu-item index="/records">记录</el-menu-item><el-menu-item index="/notices">公告</el-menu-item><el-menu-item index="/center/info">个人中心</el-menu-item><el-menu-item v-if="user.isAdmin" index="/admin/summary">管理端</el-menu-item></el-menu><el-main><router-view/></el-main><el-footer><a :href="legacy">原版完整功能（独立本地演示）</a></el-footer></el-container></template>
+<script>
+import {useUserStore} from './stores/user';import {usePunchStore} from './stores/punch';import {mode} from './api/request'
+export default {data(){return{user:useUserStore(),mode,legacy:import.meta.env.BASE_URL+'index.html'}},methods:{logout(){this.user.logout();usePunchStore().clear();this.$router.replace('/login')}}}
+</script>

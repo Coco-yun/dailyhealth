@@ -1,19 +1,3 @@
-import { defineStore } from 'pinia'
-
-export const useUserStore = defineStore('user', {
-  state: () => ({
-    name: '',
-    id: null
-  }),
-  actions: {
-    setUser(info) {
-      this.name = info.name
-      this.id = info.id
-    },
-    clearUser() {
-      this.name = ''
-      this.id = null
-    }
-  },
-  persist: true
-})
+import {defineStore} from 'pinia'
+import {loginApi,updateUserApi} from '../api/punchApi'
+export const useUserStore=defineStore('course-user',{state:()=>({user:null}),getters:{loggedIn:s=>!!s.user,isAdmin:s=>s.user?.role==='admin'},actions:{async login(username,password){this.user=await loginApi(username,password)},async update(fields){this.user=await updateUserApi(this.user.id,fields)},logout(){this.user=null}},persist:true})

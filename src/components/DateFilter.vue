@@ -1,0 +1,1 @@
+<template><div class="toolbar"><el-date-picker :model-value="modelValue" type="date" value-format="YYYY-MM-DD" placeholder="筛选日期" @update:model-value="$emit('update:modelValue',$event||'')"/><el-button @click="$emit('update:modelValue','')">清除</el-button></div></template><script>export default {props:{modelValue:String},emits:['update:modelValue']}</script>
