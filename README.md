@@ -1,78 +1,175 @@
-# DailyHealth — 原版界面恢复版
+# DailyHealth · 校园健康打卡管理系统
 
-默认首页恢复为原始 Vite 项目的 app.js 和 styles.css，原始源码逐字节保留。原版不加载课程版的 Element Plus/Vant 全局样式，避免覆盖视觉。
+> WEB 前端框架技术｜实验 15 · 中小型前端综合项目开发与部署｜G4 健康打卡管理系统
 
-- 原版首页：http://localhost:5173/dailyhealth/
-- 课程技术验证入口：http://localhost:5173/dailyhealth/course.html
-- 原版备用入口：http://localhost:5173/dailyhealth/legacy.html
+[![Vue](https://img.shields.io/badge/Vue-3.5.13-42b883)](https://vuejs.org/) [![Vite](https://img.shields.io/badge/Vite-6.0.7-646cff)](https://vite.dev/) [![Flask](https://img.shields.io/badge/Flask-3.1.3-333333)](https://flask.palletsprojects.com/) [![SQLite](https://img.shields.io/badge/Database-SQLite-003b57)](https://sqlite.org/)
 
-启动：双击 start-local.cmd，或分别运行 npm run mock 与 npm run dev。已有依赖可复用。
+**[在线体验](https://coco-yun.github.io/dailyhealth/) · [源代码](https://github.com/coco-yun/dailyhealth) · [API 健康检查](https://0xcoco.pythonanywhere.com/api/health)**
 
-本次仅恢复默认入口，不代表原版已接入 json-server、Pinia 或 Router。两个入口的数据独立；原版仍使用浏览器本地存储。不要录入真实个人及健康信息。云端 API 尚未接入，公开部署仅适用于虚构数据演示。
+## 项目介绍
 
-## 上一阶段课程版说明（保留供后续融合参考）
+DailyHealth 面向班级日常健康管理，将学生每日健康上报、历史记录、辅导员汇总与异常关注整合为一个可在电脑和手机浏览器使用的系统。项目不仅实现了课程要求的 Vue 组件化、动态与嵌套路由、双端组件库、Axios 和 Pinia，还在保留原有产品界面及 json-server 教学接口的基础上，引入 Flask REST API、JWT 身份认证与 SQLite 持久化，将原先依赖浏览器本地存储的前端应用推进为具备独立数据服务的前后端分离系统。通过统一请求封装、数据适配层、前后端双重权限检查和数据库用户—日期唯一约束，解决跨模块数据一致性与重复打卡问题；借助 Vite 多入口构建、路由懒加载、公共依赖分包和 GitHub Actions 自动发布，实现课程技术验证与公网产品演示的并行交付。这些改造体现了从需求分析、存量系统迁移、接口契约、数据建模、安全控制到持续部署的完整工程实践，而非仅完成静态页面展示。
 
-# DailyHealth 校园健康打卡 · G4 课程重构版
+## 功能与角色
 
-目标：先满足实验15的 T1–T7，再迁移原版扩展功能和真实云端后端。基于用户提供的校园健康打卡 Vite 项目，保留完整原始 app.js、CSS 和旧 App.vue 在 src/legacy；旧页面由 legacy.html 独立运行。course.html 是课程核心业务重构，不是原版界面的无损替换。两个入口的数据不共享。
+| 学生 / 成员                            | 辅导员 / 管理员                |
+| -------------------------------------- | ------------------------------ |
+| 登录、注册、个人资料、密码管理         | 学生档案、权限管理             |
+| 每日体温、健康状况、备注及扩展健康指标 | 全员汇总、未打卡标红、异常关注 |
+| 历史打卡、连续打卡、公告提醒           | 公告置顶、请假审批、数据导出   |
+| 饮食、运动、请假、课程、知识收藏、萌宠 | 班级统计、记录详情             |
 
-## 1. 本地启动（Windows CMD，Node 22 推荐）
+核心 F1–F5 为验收必做；E6/E7 为期望项；CSV 导出为 O8 选做项。扩展模块及跨设备数据同步须以实际操作验证为准，健康助手不作为医疗诊断服务。
 
-在项目目录运行 `npm install`（首次生成 package-lock.json，随后应提交锁文件）。双击 `start-local.cmd` 或打开两个 CMD：
+## 系统架构
 
-```cmd
-npm run mock
+```mermaid
+flowchart TD
+  A[PC / 手机浏览器] --> B[Vue 3 产品入口 index.html]
+  A --> C[课程验证入口 course.html]
+  B --> D[路由 / 组件 / Pinia / 数据适配]
+  C --> E[Options API / Element Plus / Vant / Pinia]
+  D --> F[Axios 统一请求]
+  E --> F
+  F -->|本地 mock| G[json-server :3001]
+  G --> H[mock/db.json]
+  F -->|公网 flask 产品入口| I[Flask REST API / JWT]
+  I --> J[SQLAlchemy / SQLite]
+  K[GitHub Actions] --> L[GitHub Pages]
+  L --> B
 ```
 
-另一个窗口：
+**双入口说明：** `index.html` 与 `legacy.html` 保留产品界面，由 `src/legacy/app.js` 驱动；`course.html` 由 `src/main.js` 驱动，展示课程标准 SFC 与 Mock 接口。课程入口目前仍使用 Mock 查询式登录，不能直接当作 Flask 生产登录入口。公网演示使用首页；课程硬指标在本地 Mock 模式单独验收。
+
+## 技术栈
+
+| 层级       | 技术                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| 前端       | Vue 3.5.13、Vue Router 4.5.0、Vite 6.0.7                                                             |
+| UI         | Element Plus 2.9.3、Vant 4.9.17                                                                      |
+| 状态       | Pinia 2.3.1、pinia-plugin-persistedstate 4.2.0                                                       |
+| 请求与日期 | Axios 1.7.9、dayjs 1.11.13                                                                           |
+| 教学数据   | json-server 0.17.4（3001）                                                                           |
+| 云端       | Python 3.12、Flask 3.1.3、Flask-SQLAlchemy 3.1.1、Flask-JWT-Extended 4.7.4、Flask-Cors 6.0.5、SQLite |
+| 工程       | Git、GitHub Actions、GitHub Pages、PythonAnywhere                                                    |
+
+前端版本取自项目阶段包 package.json；云端版本取自安装日志。以最终仓库锁文件及实际环境为准。
+
+## 快速启动（Windows CMD）
 
 ```cmd
-npm run dev
+git clone https://github.com/coco-yun/dailyhealth.git
+cd dailyhealth
+npm.cmd ci
 ```
 
-浏览器打开 http://localhost:5173/dailyhealth/course.html ，接口 http://127.0.0.1:3001/users 。如需重置虚构数据，先停止 mock，再执行 `npm run seed`（会覆盖 mock/db.json），重新启动 mock。初始历史记录只生成昨日与前日，便于测试今日打卡。
+**模式 A｜课程本地联调（两个 CMD）**
 
-学生账号 20230001 / 123456；管理员 counselor / admin123。均为虚构课程测试账号。
-
-## 2. 构建、预览与部署
-
-保持 mock 服务运行，执行：
+窗口 1：
 
 ```cmd
-npm test
-npm run build
-npm run preview
+npm.cmd run mock
 ```
 
-打开 http://localhost:4173/dailyhealth/course.html 验证课程构建产物；默认构建为本地 mock 模式，preview 代理到 3001。若端口冲突，以终端显示为准。
+窗口 2：
 
-公开静态平台没有 json-server，所以 GitHub Actions 明确使用 VITE_DATA_MODE=demo 生成演示产物。演示模式通过 Axios adapter 在浏览器使用虚构数据；不连接公网数据库、不跨设备共享。不能把它称为真实云端后端。若教师要求线上也使用真实接口，请先部署独立 API，且需要教师确认双模式方案。当前的 API 查询登录只适用于模拟环境。
+```cmd
+set "VITE_DATA_MODE=mock"
+set "VITE_API_BASE=/dailyhealth/api"
+npm.cmd run dev
+```
 
-固定网址：https://coco-yun.github.io/dailyhealth/ 。仓库 https://github.com/coco-yun/dailyhealth 。先备份现有仓库，在独立 feature 分支提交，完成测试后合并 dev，再由组长合并 main。Settings → Pages → Source 选择 GitHub Actions。工作流自动构建演示版。首次提交前，检查原仓库是否已有其他 Pages workflow，避免重复部署。建议先在分支审阅，不要 force push。
+访问 http://localhost:5173/dailyhealth/course.html；产品界面可打开 http://localhost:5173/dailyhealth/。使用 `mock/db.json` 中的虚构测试账号；不可将真实数据放入 Mock 文件。不要在未备份时运行 seed（会覆盖模拟数据）。如接口端口异常，先核对 Vite proxy 的 mock 目标为 127.0.0.1:3001。
 
-## 3. 公共接口契约
+**模式 B｜真实后端本地联调**
 
-| 方法 | 地址（json-server） | 用途 |
-|---|---|---|
-| GET | /users?username=…&password=… | 仅课程模拟登录，不可用于真实认证 |
-| GET | /users | 管理汇总 |
-| GET | /users/:id | 编辑资料前读取 |
-| PUT | /users/:id | 更新个人资料（保留其他字段） |
-| GET | /punches?userId=… | 个人记录 |
-| GET | /punches | 管理员汇总 |
-| GET | /punches/:id | 动态详情 |
-| POST | /punches | 每日打卡 |
-| GET/POST | /notices | 公告查询/发布 |
-| PUT/DELETE | /notices/:id | 公告编辑/删除 |
+窗口 1：
 
-punches: id/userId/date/temp/status/note/createdAt；日期 YYYY-MM-DD，温度 35–42℃。连续打卡从今天往前计算，今天未打卡则为0（按原分工要求）。接口直接返回资源或数组。页面调用 src/api/punchApi.js，统一 axios 响应解包。请求错误由调用方 catch 提示。
+```cmd
+cd backend
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py init-db
+python manage.py create-user --username student01 --name "Test Student" --role user
+python run.py
+```
 
-## 4. 注意事项与未完成事项
+创建管理员可改用 `--username admin01 --name "Administrator" --role admin`，按提示自行设密码。已有数据库不必重新初始化或重复创建账号。
 
-- json-server 不提供真实权限验证；前端路由守卫、重复提交检查不等于服务端安全控制，并发仍可能产生重复记录。禁止真实学号、密码、联系方式及健康数据进入本项目。
-- 公开演示使用虚构账户；原版与课程版数据隔离，未自动迁移原本浏览器的私有数据。
-- 原版保留：健康分析、请假相关源码、饮食运动、课程、萌宠、健康助手、知识库等；并未全部迁移到 Vue SFC 或 API。原版原有缺陷没有全部修复。
-- PythonAnywhere 尚未部署真实 API；正式部署须重新实现服务端登录、密码哈希、权限、数据校验、唯一约束、HTTPS、CORS 及存储安全，不可直接指向公开 json-server。
-- 本次环境 npm registry DNS 不通，尚未安装依赖，未验证 Vite 编译、真实浏览器或公网。已执行无依赖的源码结构测试和 JS/新 SFC script 语法检查。
+窗口 2（仓库根目录）：
 
-详见 docs/验收与分工.md。
+```cmd
+set "VITE_DATA_MODE=flask"
+set "VITE_API_BASE=http://127.0.0.1:5000/api"
+npm.cmd run dev
+```
+
+打开产品首页 http://localhost:5173/dailyhealth/；使用刚创建的本地账号。亦可使用已配置正确的 Vite Flask 代理。不要将本地地址写入公网构建。
+
+**模式 C｜公网体验**
+
+访问 https://coco-yun.github.io/dailyhealth/，使用云端独立演示账号（由组长私下提供）。不需要在访问者电脑启动 Flask 或 json-server。云端健康检查返回 `{"service":"dailyhealth-api","status":"ok"}` 只证明服务可访问，不能代替登录及业务写入验收。
+
+## 测试、构建与部署
+
+```cmd
+npm.cmd test
+set "VITE_DATA_MODE=flask"
+set "VITE_API_BASE=https://0xcoco.pythonanywhere.com/api"
+npm.cmd run build
+```
+
+本地 Mock preview 验证：先保持 json-server 开启，再在新 CMD 中设置 `VITE_DATA_MODE=mock`、`VITE_API_BASE=/dailyhealth/api`，重新 build 后执行 `npm.cmd run preview`，访问 http://localhost:4173/dailyhealth/course.html。公网 Flask 构建的 preview 来源为 localhost，可能被云端 CORS 拒绝；不要为此放宽生产跨域策略。
+
+后端测试：在 backend 目录激活虚拟环境，执行 `python -m pytest -q`。
+
+GitHub Pages 的 Source 选择 GitHub Actions；`.github/workflows/pages.yml` 在 main 推送后安装依赖、测试、构建、上传 dist 并部署。生产环境变量使用 `flask` 与云端 HTTPS API；Vite base 为 `/dailyhealth/`。PythonAnywhere 通过 WSGI 加载 `create_app()`，生产 `.env` 独立生成，CORS 允许前端 origin `https://coco-yun.github.io`。免费 Web 应用需定期手动续期（当前截图到期日为 2027-01-02，以控制台为准）。
+
+## 目录结构
+
+```text
+DailyHealth/
+├── .github/workflows/pages.yml
+├── backend/
+│   ├── app/                 # Flask 工厂、模型、验证、权限、路由
+│   │   └── routes/          # auth / core / legacy
+│   ├── tests/               # 后端自动化测试
+│   ├── manage.py            # 初始化数据库和创建账号
+│   ├── backup_db.py         # 数据库备份
+│   └── prepare_cloud_env.py # 生产配置生成
+├── mock/                    # json-server 数据与脚本
+├── src/
+│   ├── api/                 # Axios / 课程接口
+│   ├── components/          # 课程通用组件
+│   ├── legacy/              # 产品入口、适配层、路由、状态与组件
+│   ├── router/              # 课程路由
+│   ├── stores/              # 课程 Pinia 仓库
+│   ├── utils/               # 日期工具
+│   └── views/               # 课程页面
+├── tests/                   # 前端测试
+├── index.html / legacy.html / course.html
+├── vite.config.js
+└── README.md
+```
+
+## 实验结果与工程亮点
+
+| 项目             | 已记录结果                                 |
+| ---------------- | ------------------------------------------ |
+| 云端后端 pytest  | 19/19，通过，25.74 s                       |
+| 前端 Node test   | 24/24，通过（修正旧 demo 断言之后）        |
+| Vite 生产构建    | 1786 模块，6.38 s，三个 HTML 入口          |
+| Git 版本基线     | `1b8cb4e`，DailyHealth v2 cloud deployment |
+| 公网健康检查     | 返回 status=ok                             |
+| 公网双端真实读写 | 需保留最终验收证据，不以健康检查代替       |
+
+以上为 2026-12-02 的开发日志记录，不是实时监控结果。生产构建日志中 app JS 为 200.79 kB（gzip 69.91 kB），vue vendor 为 173.88 kB（gzip 64.63 kB）；不能仅凭单次构建声称首屏提升百分比。
+
+## 数据与安全
+
+核心数据库为 users、punches、notices，扩展业务由 legacy_records 保存，登录保护使用 login_attempts；生产限流另有独立数据库。密码以哈希保存，JWT 按账号验证，打卡唯一键为 `(user_id, date)`。数据库、备份、`.env`、虚拟环境和真实身份健康数据不得上传公开仓库。课程 Mock 不具备正式认证安全性；当前系统定位课程演示，不用于真实校园敏感健康信息采集。密码重置人工核验、临时密码强制修改、并发与生产监控仍需进一步完善。
+
+## 团队协作
+
+项目从已有前端原型演进为集成版本。最终六人分工采用两名后端（组长兼架构部署、接口与数据）及四名前端（登录与路由、PC 管理、移动 UI、状态与扩展业务）。各成员在独立 feature 分支完成真实复测、缺陷修复或自动化测试、截图与代码讲解，PR 审核后合并。实际贡献以 Git 记录、测试证据和现场答辩为准，不追溯虚构既有实现的作者。
