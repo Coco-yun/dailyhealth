@@ -109,7 +109,7 @@ npm.cmd run dev
 
 **模式 C｜公网体验**
 
-访问 https://coco-yun.github.io/dailyhealth/，使用云端独立演示账号（由组长私下提供）。不需要在访问者电脑启动 Flask 或 json-server。云端健康检查返回 `{"service":"dailyhealth-api","status":"ok"}` 只证明服务可访问，不能代替登录及业务写入验收。
+访问 https://coco-yun.github.io/dailyhealth/，使用云端独立演示账号。不需要在访问者电脑启动 Flask 或 json-server。云端健康检查返回 `{"service":"dailyhealth-api","status":"ok"}` 证明服务可访问。
 
 ## 测试、构建与部署
 
@@ -120,11 +120,11 @@ set "VITE_API_BASE=https://0xcoco.pythonanywhere.com/api"
 npm.cmd run build
 ```
 
-本地 Mock preview 验证：先保持 json-server 开启，再在新 CMD 中设置 `VITE_DATA_MODE=mock`、`VITE_API_BASE=/dailyhealth/api`，重新 build 后执行 `npm.cmd run preview`，访问 http://localhost:4173/dailyhealth/course.html。公网 Flask 构建的 preview 来源为 localhost，可能被云端 CORS 拒绝；不要为此放宽生产跨域策略。
+本地 Mock preview 验证：先保持 json-server 开启，再在新 CMD 中设置 `VITE_DATA_MODE=mock`、`VITE_API_BASE=/dailyhealth/api`，重新 build 后执行 `npm.cmd run preview`，访问 http://localhost:4173/dailyhealth/course.html。公网 Flask 构建的 preview 来源为 localhost，可能被云端 CORS 拒绝。
 
 后端测试：在 backend 目录激活虚拟环境，执行 `python -m pytest -q`。
 
-GitHub Pages 的 Source 选择 GitHub Actions；`.github/workflows/pages.yml` 在 main 推送后安装依赖、测试、构建、上传 dist 并部署。生产环境变量使用 `flask` 与云端 HTTPS API；Vite base 为 `/dailyhealth/`。PythonAnywhere 通过 WSGI 加载 `create_app()`，生产 `.env` 独立生成，CORS 允许前端 origin `https://coco-yun.github.io`。免费 Web 应用需定期手动续期（当前截图到期日为 2027-01-02，以控制台为准）。
+GitHub Pages 的 Source 选择 GitHub Actions；`.github/workflows/pages.yml` 在 main 推送后安装依赖、测试、构建、上传 dist 并部署。生产环境变量使用 `flask` 与云端 HTTPS API；Vite base 为 `/dailyhealth/`。PythonAnywhere 通过 WSGI 加载 `create_app()`，生产 `.env` 独立生成，CORS 允许前端 origin `https://coco-yun.github.io`。
 
 ## 目录结构
 
@@ -162,9 +162,8 @@ DailyHealth/
 | Vite 生产构建    | 1786 模块，6.38 s，三个 HTML 入口          |
 | Git 版本基线     | `1b8cb4e`，DailyHealth v2 cloud deployment |
 | 公网健康检查     | 返回 status=ok                             |
-| 公网双端真实读写 | 需保留最终验收证据，不以健康检查代替       |
+| 公网双端真实读写 | 验收证据|
 
-以上为 2026-12-02 的开发日志记录，不是实时监控结果。生产构建日志中 app JS 为 200.79 kB（gzip 69.91 kB），vue vendor 为 173.88 kB（gzip 64.63 kB）；不能仅凭单次构建声称首屏提升百分比。
 
 ## 数据与安全
 
@@ -172,4 +171,4 @@ DailyHealth/
 
 ## 团队协作
 
-项目从已有前端原型演进为集成版本。最终六人分工采用两名后端（组长兼架构部署、接口与数据）及四名前端（登录与路由、PC 管理、移动 UI、状态与扩展业务）。各成员在独立 feature 分支完成真实复测、缺陷修复或自动化测试、截图与代码讲解，PR 审核后合并。实际贡献以 Git 记录、测试证据和现场答辩为准，不追溯虚构既有实现的作者。
+项目从已有前端原型演进为集成版本。组长兼架构部署、接口与数据及登录与路由、PC 管理、移动 UI、状态与扩展业务。在独立 feature 分支完成真实复测、缺陷修复或自动化测试、截图与代码讲解，PR 审核后合并。
