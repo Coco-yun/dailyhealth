@@ -9,6 +9,8 @@
 ## 在线使用与双端切换
 
 **用户直接访问：[https://coco-yun.github.io/dailyhealth/](https://coco-yun.github.io/dailyhealth/)**
+<img width="180" height="184" alt="YIMV6R NE$}%8_YYH(`JU$R" src="https://github.com/user-attachments/assets/37119d95-214c-4c33-b303-e4dc2b91ac54" />
+
 
 无需下载源码、安装软件或启动本地服务器。电脑和手机均使用同一个公网网址，登录后通过云端 Flask API 访问同一 SQLite 数据库。
 
